@@ -15,4 +15,4 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run build
-      - run: test -f dist/index.html && test -f dist/sitemap.xml && test -f dist/articles.json && test "$(find dist/journal -name index.html | wc -l)" -eq 7
+      - run: test -f dist/index.html && test -f dist/sitemap.xml && test -f dist/articles.json && test "$(find dist/journal -name index.html | wc -l)" -eq "$(node -p "require('./articles.json').length + 1")"
