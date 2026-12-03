@@ -1,0 +1,8 @@
+import raw from '../../articles.json';
+export const articles = raw.map(a => ({
+  ...a,
+  slug: a.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
+  description: a.desc || '',
+  isoDate: new Date(a.date + ' UTC').toISOString().slice(0,10)
+})).sort((a,b)=>b.isoDate.localeCompare(a.isoDate));
+export type Article = typeof articles[number];
