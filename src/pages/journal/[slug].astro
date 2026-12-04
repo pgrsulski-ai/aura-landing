@@ -5,6 +5,11 @@ import {marked} from 'marked';
 export function getStaticPaths(){return articles.map(article=>({params:{slug:article.slug},props:{article}}));}
 const {article}=Astro.props;
 // Repository-authored editorial Markdown, not public submissions.
+const tokens=marked.lexer(article.content);
+marked.walkTokens(tokens,token=>{
+ if(token.type==='html')throw new Error('Raw HTML is not permitted in articles');
+ if(token.type==='link'||token.type==='image'){const href=String(token.href||'');if(!/^(https?:\/\/|\/[^/]|#)/i.test(href))throw new Error('Unapproved article URL');}
+});
 const html=await marked.parse(article.content);
 ---
 <Base title={article.title+' | Aura Music'} description={article.description}><article class="wrap prose"><a href="/journal/">← All articles</a><p class="kicker">{article.category}</p><h1>{article.title}</h1><p class="muted">{article.date} · {article.readTime}</p><p><strong>{article.description}</strong></p><div set:html={html}/><div class="actions"><a class="button primary" style="color:#09221b" href="https://app.auramusic.net">Explore Aura ↗</a></div></article></Base>
