@@ -1,0 +1,21 @@
+name: Verify Aura Astro
+on:
+  push:
+    branches: [astro-redesign]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: node --check public/optional-services.js
+      - run: npm run build
+      - run: test -f dist/optional-services.js && test -f dist/_headers
+      - run: test -f dist/index.html && test -f dist/sitemap.xml && test -f dist/articles.json && test "$(find dist/journal -name index.html | wc -l)" -eq "$(node -p "require('./articles.json').length + 1")"

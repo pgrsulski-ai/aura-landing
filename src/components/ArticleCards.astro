@@ -1,0 +1,5 @@
+---
+import type {Article} from '../lib/articles';
+const {items}=Astro.props as {items:Article[]};
+---
+<div class="grid">{items.map(a=><article class="tile"><div class="cover" aria-hidden="true">♫</div><p class="kicker" style="margin-top:16px">{a.category}</p><h3><a href={'/journal/'+a.slug+'/'}>{a.title}</a></h3><p>{a.description}</p><p style="font-size:12px;margin-top:12px">{a.date} · {a.readTime}</p><a class="article-link" href={'/journal/'+a.slug+'/'}>Read article →</a></article>)}</div>

@@ -1,0 +1,11 @@
+---
+import '../styles/global.css';
+const {title='Aura Music — Discover music differently',description='Independent music, immersive discovery and AI music culture.'}=Astro.props;
+const canonical=new URL(Astro.url.pathname,Astro.site);
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#090a12"/><title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><link rel="icon" href="/favicon.svg"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/></head><body>
+<header><nav class="wrap nav"><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""/> AURA<span>MUSIC</span></a><div class="navlinks"><a href="/#features">Experience</a><a href="/#v2">What's new</a><a href="/journal/">Journal</a></div><a class="button primary" href="https://app.auramusic.net">Launch Aura ↗</a></nav></header>
+<main><slot/></main>
+<footer class="wrap footer"><a class="brand" href="/">AURA<span>MUSIC</span></a><p>© 2026 Aura Music</p><nav><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="mailto:auramusic.net@gmail.com">Contact</a><button id="preferences">Ad preferences</button></nav></footer>
+<aside id="consent" hidden class="consent" aria-label="Privacy preferences"><strong>Your privacy matters</strong><p>Choose optional analytics and advertising separately, or continue without either. <a href="/cookies/">Learn more.</a></p><div><label><input id="allow-analytics" type="checkbox"/> Optional analytics</label></div><div><label><input id="allow-ads" type="checkbox"/> Optional advertising</label></div><div class="actions"><button id="reject" class="button secondary">Reject optional</button><button id="save-preferences" class="button secondary">Save choices</button><button id="accept" class="button primary">Accept optional</button></div></aside>
+<script is:inline src="/optional-services.js"></script></body></html>
