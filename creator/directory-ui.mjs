@@ -11,5 +11,5 @@ if(controls&&grid){
  search.addEventListener('input',render);category.addEventListener('change',render);only.addEventListener('change',render);
  document.getElementById('tool-reset').addEventListener('click',()=>{search.value='';category.value='all';only.checked=false;render();search.focus();});
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){saved=loadFavorites(e.key===null?null:e.newValue,valid);render();}});
- render();controls.hidden=false;
+ const initial=new URLSearchParams(location.search).get('category');if([...category.options].some(o=>o.value===initial))category.value=initial;render();controls.hidden=false;if(location.hash==='#tool-directory')controls.scrollIntoView({block:'start'});
 }
