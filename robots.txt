@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://auramusic.net/sitemap.xml
