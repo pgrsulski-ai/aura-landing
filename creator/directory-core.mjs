@@ -1,0 +1,2 @@
+export function matchesTool(tool,query,group,savedOnly,saved){const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);return (group==="all"||tool.group===group)&&(!savedOnly||saved.has(tool.id))&&words.every(word=>tool.text.toLowerCase().includes(word));}
+export function loadFavorites(value,valid){try{const data=JSON.parse(value);return new Set(Array.isArray(data)?data.filter(id=>typeof id==="string"&&valid.has(id)):[]);}catch{return new Set();}}
