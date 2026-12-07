@@ -23,3 +23,5 @@ No new paid APIs or advertising changes. Future development should use a separat
 ## Editorial development update (2026-12-07)
 
 All 56 journal articles have been expanded with practical examples, workflow guidance and contextual links. The article data and individual HTML pages were updated. 33 records include external reference lists; original practice exercises link to relevant local resources. Browser testing, production verification and a full SEO regression audit remain outstanding. No advertising changes were made.
+
+All 35 tool pages and the separate creator workspace now include expanded SEO metadata, practical examples and related educational resources. Forms and executable scripts were preserved during the metadata changes. No new tool or paid API was added; browser and live SEO verification remain outstanding.
