@@ -1,0 +1,18 @@
+import {readdir,readFile,stat} from 'node:fs/promises';
+import {resolve,dirname,relative,sep} from 'node:path';
+import {entries} from '../creator/portal-search-index.mjs';
+import {safeEntry} from '../creator/portal-search-core.mjs';
+const root=resolve(import.meta.dirname,'..'),errors=[],warnings=[];
+async function walk(dir){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){if(e.name.startsWith('.')||e.name==='node_modules')continue;const p=resolve(dir,e.name);if(e.isDirectory())out.push(...await walk(p));else out.push(relative(root,p).split(sep).join('/'));}return out;}
+const paths=await walk(root),known=new Set(paths),cache=new Map();
+async function read(p){if(!cache.has(p))cache.set(p,await readFile(resolve(root,p),'utf8'));return cache.get(p);}
+function local(u,from='Index.html'){if(!u||/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u))return null;const [location,hash]=u.split('#'),path=location.split('?')[0];let p=path.startsWith('/')?path.slice(1):path?relative(root,resolve(root,dirname(from),path)).split(sep).join('/'):from;if(!p)p=known.has('index.html')?'index.html':'Index.html';else if(p.endsWith('/'))p+='index.html';else if(!known.has(p)&&known.has(p+'/index.html'))p+='/index.html';return {p,hash};}
+async function checkLink(u,from){const t=local(u,from);if(!t)return;if(!known.has(t.p)){errors.push(from+': missing '+u);return;}if(t.hash&&t.p.endsWith('.html')){const html=await read(t.p);let hash;try{hash=decodeURIComponent(t.hash);}catch{errors.push(from+': bad fragment '+u);return;}const ids=new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]));if(!ids.has(hash))errors.push(from+': missing fragment '+u);}}
+const pages=paths.filter(p=>p.endsWith('.html')&&p!=='Ihdhddex.html');let linkCount=0;for(const p of pages){const html=await read(p);if((html.match(/<\/html>/gi)||[]).length!==1)errors.push(p+': invalid closing HTML count');const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);if(new Set(ids).size!==ids.length)errors.push(p+': duplicate ids');if(!/<title>[^<]+<\/title>/i.test(html))errors.push(p+': missing title');if(!/<meta[^>]+name=["']description["']/i.test(html))errors.push(p+': missing description');for(const m of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)){if(local(m[1],p)){linkCount++;await checkLink(m[1],p);}}}
+const urls=[...(await read('sitemap.xml')).matchAll(/<loc>https:\/\/auramusic.net([^<]*)<\/loc>/g)].map(m=>m[1]);if(new Set(urls).size!==urls.length)errors.push('duplicate sitemap URL');for(const u of urls)await checkLink(u,'sitemap.xml');
+if(new Set(entries.map(e=>e.url)).size!==entries.length)errors.push('duplicate search URL');for(const e of entries){if(!safeEntry(e))errors.push('unsafe search entry: '+e.title);else await checkLink(e.url,'search/index.html');}
+const articles=JSON.parse(await read('articles.json'));if(new Set(articles.map(a=>a.id)).size!==articles.length||new Set(articles.map(a=>a.slug)).size!==articles.length)errors.push('duplicate article record');for(const a of articles)await checkLink(a.url,'articles.json');
+if(!known.has('index.html'))warnings.push('Root uses Index.html (uppercase); confirm production host routing before renaming.');
+if(!known.has('ads.txt'))warnings.push('No ads.txt in this repository; verify hosting and authorized seller details separately.');
+warnings.push('Manual checks remain: mobile browser interaction, audio decoding/playback, deployment headers, privacy/consent and advertising policy.');
+console.log(JSON.stringify({pages:pages.length,localLinks:linkCount,sitemap:urls.length,searchEntries:entries.length,articles:articles.length,warnings,errors},null,2));if(errors.length)process.exitCode=1;
