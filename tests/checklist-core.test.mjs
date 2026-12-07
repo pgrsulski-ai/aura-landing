@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {summarize} from '../creator/checklist-core.mjs';
+test('checklist state 1',()=>assert.equal((()=>summarize(["a","b"],{}).unchecked===2)(),true));
+test('checklist state 2',()=>assert.equal((()=>summarize(["a","b"],{a:"done",b:"open"}).open===1)(),true));
+test('checklist state 3',()=>assert.equal((()=>summarize(["a"],{a:"done"}).complete)(),true));
+test('checklist state 4',()=>assert.equal((()=>!summarize(["a","b"],{a:"done",b:"unknown"}).complete)(),true));
+test('checklist state 5',()=>assert.equal((()=>summarize(["a"],{a:"done",extra:"done"}).done===1)(),true));
+test('checklist state 6',()=>assert.equal((()=>!summarize([],{}).complete)(),true));
+test('checklist state 7',()=>assert.equal((()=>{try{summarize(["a","a"],{});return false}catch{return true}})(),true));

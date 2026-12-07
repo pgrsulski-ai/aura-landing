@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const key='aura-academy-v1',valid=['first-track','songwriting-and-arrangement','audio-quality','rights-and-disclosure','release-and-promotion'];
+const key='aura-academy-v1',valid=["first-track","songwriting-and-arrangement","audio-quality","rights-and-disclosure","release-and-promotion","tempo-and-rhythm","vocal-direction-and-lyrics","audio-formats-and-exports","creative-feedback","music-income-and-budget"];
 let completed=new Set();try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))completed=new Set(x.filter(v=>valid.includes(v)));}catch{}
 const count=document.querySelector('#academy-count'),progress=document.querySelector('#academy-progress');
 if(count)count.textContent=completed.size+' of '+valid.length+' lessons completed';if(progress)progress.value=completed.size;
