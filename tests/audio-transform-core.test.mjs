@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {joinAudio,changeSpeed} from '../creator/audio-transform-core.mjs';const a=new Float32Array([.25,.5]),b=new Float32Array([-.25,-.5]);
+test('joins in order with exact gap',()=>{assert.deepEqual([...joinAudio([[a],[b]],8000)[0]],[.25,.5,-.25,-.5]);assert.deepEqual([...joinAudio([[a],[b]],8000,.001)[0].slice(2,10)],Array(8).fill(0));});
+test('mono duplication',()=>assert.deepEqual([...joinAudio([[a],[b,b]],8000)[1]],[.25,.5,-.25,-.5]));
+test('reverse and speed',()=>{assert.deepEqual([...changeSpeed([a],8000,1,true)[0]],[.5,.25]);assert.equal(changeSpeed([a],8000,.5)[0][1],.375);assert.equal(a[0],.25);});
+test('reject invalid settings',()=>{assert.throws(()=>joinAudio([[a]],8000));assert.throws(()=>changeSpeed([a],8000,0));assert.throws(()=>joinAudio([[a],[b]],8000,-1));});
