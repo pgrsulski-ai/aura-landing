@@ -1,6 +1,6 @@
 # Creator hub release and audit
 
-Release approved for production on December 7, 2026. This release contains 35 browser-based tools, 24 tools grouped in Audio Studio, 200 original prompt starters across 20 genres, six generator profiles, 14 academy lessons, 70 glossary entries, 56 journal articles, a local creator workspace and a release-readiness checklist. Search index: 392 resources. Sitemap: 122 unique URLs.
+Release approved for production on December 7, 2026. This release contains 35 browser-based tools, 24 tools grouped in Audio Studio, 200 original prompt starters across 20 genres, six generator profiles, 14 academy lessons, 70 glossary entries, 56 journal articles, a local creator workspace and a release-readiness checklist. Development SEO update: 399 search resources, 129 unique sitemap URLs, six genre writing guides with 18 additional examples (the original library remains 200 prompts).
 
 ## Validation
 
