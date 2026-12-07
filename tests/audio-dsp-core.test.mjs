@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mixAudio,equalize} from '../creator/audio-dsp-core.mjs';
+const a=[new Float32Array([.25,.5,.75])],b=[new Float32Array([.25,-.25])],o={gainA:0,gainB:0,offset:0,duration:'longest',normalize:false},e={bass:0,mid:0,treble:0,balance:0,mode:'original',gain:0,normalize:false};
+test('mix alignment and duration',()=>{assert.deepEqual([...mixAudio(a,b,8000,o).channels[0]],[.5,.25,.75]);assert.equal(mixAudio(a,b,8000,{...o,offset:2/8000}).channels[0].length,4);});
+test('clipping and normalization',()=>{assert.equal(mixAudio(a,a,8000,o).clipped,1);assert.ok(Math.abs(mixAudio(a,a,8000,{...o,normalize:true}).peakDb+1)<.00001);});
+test('identity and balance',()=>{assert.deepEqual([...equalize(a,8000,e).channels[0]],[...a[0]]);assert.ok(equalize(a,8000,{...e,mode:'stereo',balance:1}).channels[0].every(x=>x===0));});
+test('mono downmix and invalid settings',()=>{assert.ok(equalize([a[0],new Float32Array([-.25,-.5,-.75])],8000,{...e,mode:'mono'}).channels[0].every(x=>x===0));assert.throws(()=>equalize(a,8000,{...e,bass:30}));});
