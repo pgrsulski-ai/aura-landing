@@ -1,0 +1,9 @@
+import {promotion,storyboard} from './promotion-core.mjs';
+const form=document.querySelector('[data-promotion]');
+if(form){const out=form.querySelector('[data-output]'),status=form.querySelector('[data-status]');let value='';
+const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+form.addEventListener('submit',e=>{e.preventDefault();try{const input=Object.fromEntries(new FormData(form)),kind=form.dataset.promotion;if(kind==='storyboard'){value=storyboard(input).map((scene,i)=>'SCENE '+(i+1)+' | '+time(scene.start)+' – '+time(scene.end)+' ('+(scene.end-scene.start)+'s)\n'+scene.prompt).join('\n\n');}else{const r=promotion(input,kind),pl=input.language==='pl';value=kind==='youtube'?[(pl?'PROPOZYCJE TYTUŁU':'TITLE OPTIONS'),...r.titles,'',pl?'OPIS':'DESCRIPTION',r.description].join('\n'):[pl?'OPIS FILMU':'VIDEO CAPTION',r.caption].join('\n\n');}out.textContent=value;status.textContent='Draft generated. Review before publishing.';}catch(err){value='';out.textContent='No result.';status.textContent=err.message;}});
+form.addEventListener('input',()=>{value='';out.textContent='Inputs changed. Generate a new draft.';status.textContent='';});
+form.querySelector('[data-copy]').addEventListener('click',async()=>{if(!value){status.textContent='Generate a draft first.';return;}try{await navigator.clipboard.writeText(value);status.textContent='Copied.';}catch{status.textContent='Select and copy the result manually.';}});
+form.querySelector('[data-download]').addEventListener('click',()=>{if(!value){status.textContent='Generate a draft first.';return;}const url=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='aura-'+form.dataset.promotion+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Download requested.';});
+}
