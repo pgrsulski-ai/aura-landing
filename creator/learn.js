@@ -1,0 +1,10 @@
+(()=>{'use strict';
+const key='aura-academy-v1',valid=['first-track','songwriting-and-arrangement','audio-quality','rights-and-disclosure','release-and-promotion'];
+let completed=new Set();try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))completed=new Set(x.filter(v=>valid.includes(v)));}catch{}
+const count=document.querySelector('#academy-count'),progress=document.querySelector('#academy-progress');
+if(count)count.textContent=completed.size+' of '+valid.length+' lessons completed';if(progress)progress.value=completed.size;
+document.querySelectorAll('[data-completion]').forEach(x=>{x.textContent=completed.has(x.dataset.completion)?'Completed':'Not completed';});
+document.querySelectorAll('[data-quiz]').forEach(form=>{const out=form.querySelector('[data-quiz-result]');if(completed.has(form.dataset.quiz))out.textContent='Previously completed. You can try again.';form.addEventListener('submit',e=>{e.preventDefault();const choice=new FormData(form).get('answer');if(choice===null){out.textContent='Choose an answer.';return;}if(choice===form.dataset.answer){completed.add(form.dataset.quiz);let saved=true;try{localStorage.setItem(key,JSON.stringify([...completed]));}catch{saved=false;}out.textContent='Correct! '+form.dataset.explain+(saved?' Lesson marked complete.':' Progress cannot be saved in this browser.');}else out.textContent='Not quite. Review the lesson and try again.';});});
+function search(input,select,selector,counter,noun){const q=document.querySelector(input),s=select?document.querySelector(select):null;if(!q)return;const cards=[...document.querySelectorAll(selector)];function update(){const term=q.value.trim().toLowerCase();let n=0;cards.forEach(c=>{c.hidden=!(c.textContent.toLowerCase().includes(term)&&(!s||!s.value||s.value===c.dataset.category));if(!c.hidden)n++;});document.querySelector(counter).textContent=n+' '+noun;}q.addEventListener('input',update);s?.addEventListener('change',update);update();}
+search('#provider-search','#provider-category','[data-provider]','#provider-count','generators');search('#glossary-search',null,'[data-term]','#glossary-count','terms');
+})();
