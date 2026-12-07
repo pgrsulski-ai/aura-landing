@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {frequency,scale,preset,drumLoop,noteSamples} from '../creator/instruments-core.mjs';
+test('note frequency and scales',()=>{assert.equal(frequency(69),440);assert.equal(scale('C','major').map(x=>x.note).join(' '),'C D E F G A B C');assert.equal(scale('A','harmonic').map(x=>x.note).join(' '),'A B C D E F G# A');});
+test('drum loop length, sound and silence',()=>{const r=drumLoop(preset('basic'),120,2,8000);assert.equal(r.length,32000);assert.ok(r.some(x=>Math.abs(x)>.1));assert.ok(r.every(x=>Math.abs(x)<=.900001));assert.ok(drumLoop(preset('empty'),120,1,8000).every(x=>x===0));});
+test('note envelope and invalid settings',()=>{const r=noteSamples(69,.5,8000);assert.equal(r.length,4000);assert.equal(r[0],0);assert.equal(r.at(-1),0);assert.throws(()=>drumLoop(preset('basic'),0));assert.throws(()=>scale('C','fake'));});

@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compress,ambience,removeSilence,tone} from '../creator/audio-effects-core.mjs';
+const rate=8000,flat=[new Float32Array(rate).fill(.8)],co={threshold:-20,ratio:4,attack:5,release:100,makeup:0};
+test('compressor reduces a steady signal and ratio 1 preserves it',()=>{assert.ok(compress(flat,rate,co).channels[0][7999]<.2);assert.equal(compress(flat,rate,{...co,ratio:1}).channels[0][7000],flat[0][7000]);});
+test('echo timing and tail',()=>{const r=ambience([Float32Array.from({length:80},(_,i)=>i===0?1:0)],rate,{mode:'echo',wet:50,delay:20,feedback:0,room:1});assert.equal(r.channels[0].length,240);assert.equal(r.channels[0][160],.5);});
+test('silence detection and all-silent guard',()=>{const o={threshold:-40,minimum:100,padding:0,mode:'all'},c=Float32Array.from({length:8000},(_,i)=>i>=1600&&i<6400?.5:0);assert.equal(removeSilence([c],rate,o).channels[0].length,4800);assert.throws(()=>removeSilence([new Float32Array(rate)],rate,o));});
+test('tone duration and frequency guard',()=>{const o={hz:440,seconds:1,level:-6,shape:'sine'},r=tone(rate,o);assert.equal(r.channels[0].length,8000);assert.equal(r.channels[0][0],0);assert.throws(()=>tone(rate,{...o,hz:5000}));});

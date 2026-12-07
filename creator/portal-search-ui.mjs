@@ -1,0 +1,8 @@
+import {entries} from './portal-search-index.mjs';
+import {searchEntries,safeEntry} from './portal-search-core.mjs';
+const $=id=>document.getElementById(id),panel=$('portal-search-panel');
+if(panel){const form=$('portal-search-form'),q=$('portal-query'),type=$('portal-type'),results=$('portal-results'),more=$('portal-more'),valid=entries.filter(safeEntry),labels={tool:'Tool',article:'Article',lesson:'Lesson',glossary:'Glossary',prompt:'Prompt',generator:'Generator',section:'Section'};let limit=24;
+const params=new URLSearchParams(location.search);q.value=(params.get('q')||'').slice(0,200);const category=params.get('type');if([...type.options].some(o=>o.value===category))type.value=category;
+function render(){const hits=searchEntries(valid,q.value,type.value);results.replaceChildren();for(const e of hits.slice(0,limit)){const card=document.createElement('article');card.className='portal-result';const tag=document.createElement('span');tag.className='tag';tag.textContent=labels[e.type];const h=document.createElement('h2'),a=document.createElement('a');a.href=e.url;a.textContent=e.title;h.append(a);const p=document.createElement('p');p.textContent=e.description;card.append(tag,h,p);results.append(card);}if(!hits.length){const p=document.createElement('p');p.textContent='No matches. Try a shorter query or another category.';results.append(p);}$('portal-count').textContent=hits.length+' results · showing '+Math.min(limit,hits.length);more.hidden=hits.length<=limit;}
+function update(){limit=24;render();}
+form.addEventListener('submit',e=>{e.preventDefault();update();});q.addEventListener('input',update);type.addEventListener('change',update);more.addEventListener('click',()=>{limit+=24;render();});render();panel.hidden=false;}

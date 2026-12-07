@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {spectrum,tempo,keyEstimate,pitch,progression} from '../creator/music-analysis-core.mjs';
+const rate=8000,sine=(hz,sec=1)=>Float32Array.from({length:rate*sec},(_,i)=>.3*Math.sin(i*2*Math.PI*hz/rate));
+test('frequency and pitch',()=>{const r=spectrum([sine(500)],rate,4096);assert.ok(Math.abs(r.power.indexOf(Math.max(...r.power))*r.binHz-500)<2);assert.equal(pitch([sine(440)],rate).note,'A4');assert.equal(pitch([new Float32Array(rate)],rate),null);});
+test('tempo pulse train and silence',()=>{const c=Float32Array.from({length:rate*12},(_,i)=>i%(rate/2)<80?.8:0);assert.ok(tempo([c],rate).some(x=>Math.abs(x.bpm-120)<2));assert.deepEqual(tempo([new Float32Array(rate*10)],rate),[]);});
+test('key estimator',()=>{const c=Float32Array.from({length:rate*3},(_,i)=>.1*(Math.sin(i*2*Math.PI*261.626/rate)+Math.sin(i*2*Math.PI*329.628/rate)+Math.sin(i*2*Math.PI*391.995/rate)));assert.ok(keyEstimate([c],rate).some(x=>x.key==='C major'));assert.deepEqual(keyEstimate([sine(440,3)],rate),[]);});
+test('progressions',()=>{assert.equal(progression('C','major','pop').map(x=>x.chord).join(' '),'C G Am F');assert.equal(progression('A','minor','folk').map(x=>x.chord).join(' '),'Am F Dm Em');assert.throws(()=>progression('Z','major','pop'));});

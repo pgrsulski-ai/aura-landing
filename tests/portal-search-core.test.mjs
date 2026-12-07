@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {searchEntries,safeEntry} from '../creator/portal-search-core.mjs';import {entries} from '../creator/portal-search-index.mjs';
+test('index count and safe unique destinations',()=>{assert.equal(entries.filter(e=>e.type==='tool').length,35);assert.equal(entries.filter(e=>e.type==='prompt').length,200);assert.ok(entries.every(safeEntry));assert.equal(new Set(entries.map(e=>e.url)).size,entries.length);});
+test('ranking and filters',()=>{assert.equal(searchEntries(entries,'Audio BPM detector')[0].url,'/tools/audio-bpm-detector.html');assert.equal(searchEntries(entries,'','glossary').length,70);assert.deepEqual(searchEntries(entries,'zzyyxxyyzz'),[]);});
+test('URL guard',()=>{assert.equal(safeEntry({title:'bad',description:'',url:'//evil.test',type:'tool'}),false);});
