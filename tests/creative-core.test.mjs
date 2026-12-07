@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate} from '../creator/creative-core.mjs';
+test('creative tool check 1',()=>assert.equal((()=>calculate("artist",{theme:"river",style:"Organic",variant:0}).split("\n").length===6)(),true));
+test('creative tool check 2',()=>assert.equal((()=>calculate("title",{theme:"dawn",style:"Epic",variant:1})!==calculate("title",{theme:"dawn",style:"Epic",variant:0}))(),true));
+test('creative tool check 3',()=>assert.equal((()=>calculate("metadata",{title:"T",artist:"A",genre:"Folk",language:"English",ai:"AI-assisted",tags:"a,a,b"}).includes("Tags: a, b"))(),true));
+test('creative tool check 4',()=>assert.equal((()=>calculate("metadata",{title:"T",artist:"A",genre:"Folk",language:"English",ai:"AI-assisted"}).includes("Credits: TO CONFIRM"))(),true));
+test('creative tool check 5',()=>assert.equal((()=>calculate("release",{date:"2028-03-01",title:"T",lead:14}).includes("2028-02-16"))(),true));
+test('creative tool check 6',()=>assert.equal((()=>calculate("release",{date:"2027-01-03",title:"T",lead:28}).includes("2026-12-06"))(),true));
+test('creative tool check 7',()=>assert.equal((()=>{try{calculate("release",{date:"2027-02-29",title:"T",lead:14});return false}catch{return true}})(),true));
+test('creative tool check 8',()=>assert.equal((()=>{try{calculate("artist",{theme:"",style:"Epic"});return false}catch{return true}})(),true));

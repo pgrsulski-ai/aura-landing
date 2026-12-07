@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pcmSize,transpose,interval} from '../creator/music-core.mjs';
+test('music utility 1',()=>assert.equal((()=>pcmSize(44100,16,2,180).bytes===31752000)(),true));
+test('music utility 2',()=>assert.equal((()=>pcmSize(48000,24,1,1).bitrate===1152000)(),true));
+test('music utility 3',()=>assert.equal((()=>{try{pcmSize(44100,16,0,180);return false}catch{return true}})(),true));
+test('music utility 4',()=>assert.equal((()=>transpose("C Am F G",2,"sharp").output==="D Bm G A")(),true));
+test('music utility 5',()=>assert.equal((()=>transpose("Bbmaj7/F | Ebm",2,"flat").output==="Cmaj7/G | Fm")(),true));
+test('music utility 6',()=>assert.equal((()=>transpose("F#sus4 C/E",-1,"sharp").output==="Fsus4 B/D#")(),true));
+test('music utility 7',()=>assert.equal((()=>transpose("C# D♭",-1,"flat").output==="C C")(),true));
+test('music utility 8',()=>assert.equal((()=>transpose("Verse: C N.C. | G",0,"sharp").unknown[0]==="Verse:")(),true));
+test('music utility 9',()=>assert.equal((()=>transpose("C D",12,"sharp").output==="C D")(),true));
+test('music utility 10',()=>assert.equal((()=>interval(120)===.5)(),true));
+test('music utility 11',()=>assert.equal((()=>interval(60)===1)(),true));
+test('music utility 12',()=>assert.equal((()=>{try{interval(0);return false}catch{return true}})(),true));

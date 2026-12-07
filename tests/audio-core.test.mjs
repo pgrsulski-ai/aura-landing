@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyze,wav} from '../creator/audio-core.mjs';
+test('audio core 1',()=>assert.equal((()=>{const r=analyze([new Float32Array([0,1,-1,0])],2);return r.duration===2&&r.peak===0&&r.near===2&&Math.abs(r.rms+3.0103)<.001;})(),true));
+test('audio core 2',()=>assert.equal((()=>{const r=analyze([new Float32Array([0,0])],2);return r.peak===null&&r.rms===null&&r.near===0;})(),true));
+test('audio core 3',()=>assert.equal((()=>analyze([new Float32Array([.5]),new Float32Array([-.5])],48000).channels===2)(),true));
+test('audio core 4',()=>assert.equal((()=>{try{analyze([new Float32Array(1),new Float32Array(2)],48000);return false}catch{return true}})(),true));
+test('audio core 5',()=>assert.equal((()=>{const b=new DataView(wav([new Float32Array([-1,0,1])],48000));return b.byteLength===50&&b.getUint32(24,true)===48000&&b.getInt16(44,true)===-32768&&b.getInt16(48,true)===32767;})(),true));
+test('audio core 6',()=>assert.equal((()=>{const b=new DataView(wav([new Float32Array([1]),new Float32Array([-1])],44100));return b.getUint16(22,true)===2&&b.getUint32(40,true)===4&&b.getInt16(44,true)===32767&&b.getInt16(46,true)===-32768;})(),true));
+test('audio core 7',()=>assert.equal((()=>{try{wav([new Float32Array([1])],2);return false}catch{return true}})(),true));
+test('audio core 8',()=>assert.equal((()=>{const b=new DataView(wav([new Float32Array([2,-2])],44100));return b.getInt16(44,true)===32767&&b.getInt16(46,true)===-32768;})(),true));
