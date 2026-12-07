@@ -1,0 +1,2 @@
+export function fold(s){return String(s??"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/ł/g,"l");}
+export function matchesPrompt(item,query,genre,mood,vocal){const words=fold(query).trim().slice(0,200).split(/\s+/).filter(Boolean);const text=fold([item.title,item.prompt,item.genre,item.mood,item.vocal].join(" "));return (!genre||item.genre===genre)&&(!mood||item.mood===mood)&&(!vocal||item.vocal===vocal)&&words.every(w=>text.includes(w));}

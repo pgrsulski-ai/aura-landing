@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {matchesPrompt} from '../creator/prompts-core.mjs';const item={title:'Café at dawn',prompt:'Fiddle and flute',genre:'Slavic folk',mood:'calm',vocal:'instrumental'};
+test('multiword and accent-insensitive search',()=>{assert.equal(matchesPrompt(item,'cafe flute','','',''),true);assert.equal(matchesPrompt(item,'cafe drums','','',''),false);});
+test('all filters combine',()=>{assert.equal(matchesPrompt(item,'','Slavic folk','calm','instrumental'),true);assert.equal(matchesPrompt(item,'','Slavic folk','dark','instrumental'),false);assert.equal(matchesPrompt(item,'','','','female'),false);});

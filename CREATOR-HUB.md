@@ -1,6 +1,6 @@
 # Creator hub release and audit
 
-Production remains on the previously approved release. The audio-studio development branch contains 35 browser-based tools, 24 tools grouped in Audio Studio, 100 original prompt starters, six generator profiles, 14 academy lessons, 70 glossary entries, 56 journal articles, a local creator workspace and a release-readiness checklist. Search index: 292 resources. Sitemap: 122 unique URLs.
+Production remains on the previously approved release. The audio-studio development branch contains 35 browser-based tools, 24 tools grouped in Audio Studio, 200 original prompt starters across 20 genres, six generator profiles, 14 academy lessons, 70 glossary entries, 56 journal articles, a local creator workspace and a release-readiness checklist. Search index: 392 resources. Sitemap: 122 unique URLs.
 
 ## Validation
 
