@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanProjects,cleanFavorites,dailyIndex} from '../creator/workspace-core.mjs';
+test('workspace case 1',()=>assert.equal((()=>cleanProjects(null).length===0)(),true));
+test('workspace case 2',()=>assert.equal((()=>cleanProjects([{id:"a",title:" Song ",status:"bad"}])[0].status==="idea")(),true));
+test('workspace case 3',()=>assert.equal((()=>cleanProjects([{id:"a",title:"A"},{id:"a",title:"B"}]).length===1)(),true));
+test('workspace case 4',()=>assert.equal((()=>cleanProjects([{id:"<x>",title:"A"}]).length===0)(),true));
+test('workspace case 5',()=>assert.equal((()=>cleanProjects([{id:"a",title:"x",lyrics:"a".repeat(13000)}])[0].lyrics.length===12000)(),true));
+test('workspace case 6',()=>assert.equal((()=>cleanFavorites(["a","a","b",7],["a"]).join()==="a")(),true));
+test('workspace case 7',()=>assert.equal((()=>dailyIndex("2026-12-07",100)===dailyIndex("2026-12-07",100))(),true));
+test('workspace case 8',()=>assert.equal((()=>dailyIndex("2026-12-08",100)===(dailyIndex("2026-12-07",100)+1)%100)(),true));
+test('workspace case 9',()=>assert.equal((()=>{try{dailyIndex("2026-02-31",100);return false}catch{return true}})(),true));

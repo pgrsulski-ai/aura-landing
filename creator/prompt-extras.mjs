@@ -1,0 +1,14 @@
+import {prompts} from './prompt-catalog.mjs';
+import {cleanFavorites,dailyIndex} from './workspace-core.mjs';
+const key='aura-favorite-prompts-v1',valid=prompts.map(p=>p.id),cards=[...document.querySelectorAll('[data-prompt-card]')],filter=document.getElementById('favorite-filter'),search=document.getElementById('prompt-search'),genre=document.getElementById('prompt-genre'),count=document.getElementById('prompt-count'),notice=document.getElementById('prompt-local-status');
+let favorites=[];try{favorites=cleanFavorites(JSON.parse(localStorage.getItem(key)||'[]'),valid);}catch{notice.textContent='Saved favorites are unavailable.';}
+function save(){try{localStorage.setItem(key,JSON.stringify(favorites));notice.textContent='Favorites saved on this browser.';}catch{notice.textContent='Storage unavailable. Favorites are temporary.';}}
+function refresh(){const q=search.value.trim().toLowerCase();let n=0;cards.forEach(card=>{const p=prompts.find(x=>x.id===card.dataset.promptId);if(!p)return;const saved=favorites.includes(p.id);const b=card.querySelector('[data-favorite]');b.textContent=saved?'★ Saved':'☆ Save prompt';b.setAttribute('aria-pressed',String(saved));card.hidden=!( (!genre.value||genre.value===p.genre)&&(!filter.checked||saved)&&[p.title,p.genre,p.text].join(' ').toLowerCase().includes(q));if(!card.hidden)n++;});count.textContent=n+' prompts · '+favorites.length+' saved';}
+cards.forEach(card=>card.querySelector('[data-favorite]').addEventListener('click',()=>{const id=card.dataset.promptId;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();refresh();}));
+search.addEventListener('input',refresh);genre.addEventListener('change',refresh);filter.addEventListener('change',refresh);
+const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),daily=prompts[dailyIndex(date,prompts.length)];
+document.querySelector('#daily-title').textContent=daily.title+' · '+daily.genre;document.querySelector('#daily-text').textContent=daily.text;
+document.querySelector('#daily-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(daily.text);notice.textContent='Daily prompt copied.';}catch{notice.textContent='Select the daily prompt and copy it manually.';}});
+document.querySelector('#daily-workspace').href='/workspace/?prompt='+encodeURIComponent(daily.id);
+document.querySelector('#random-prompt').addEventListener('click',()=>{const shown=cards.filter(x=>!x.hidden);if(!shown.length){notice.textContent='No matching prompts.';return;}const target=shown[Math.floor(Math.random()*shown.length)];target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});target.querySelector('[data-copy-prompt]').focus({preventScroll:true});});
+refresh();
