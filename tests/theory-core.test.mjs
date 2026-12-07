@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {scaleTheory,progression} from '../creator/theory-core.mjs';
+test('theory 1',()=>assert.equal((()=>scaleTheory("C","major").notes.join(" ")==="C D E F G A B")(),true));
+test('theory 2',()=>assert.equal((()=>scaleTheory("F#","major").notes.join(" ")==="F# G# A# B C# D# E#")(),true));
+test('theory 3',()=>assert.equal((()=>scaleTheory("Eb","major").notes.join(" ")==="Eb F G Ab Bb C D")(),true));
+test('theory 4',()=>assert.equal((()=>scaleTheory("A","minor").degrees.map(x=>x.chord).join(" ")==="Am Bdim C Dm Em F G")(),true));
+test('theory 5',()=>assert.equal((()=>scaleTheory("A","harmonic").degrees[4].chord==="E")(),true));
+test('theory 6',()=>assert.equal((()=>scaleTheory("A","harmonic").degrees[2].chord==="Caug")(),true));
+test('theory 7',()=>assert.equal((()=>scaleTheory("D","dorian").notes.join(" ")==="D E F G A B C")(),true));
+test('theory 8',()=>assert.equal((()=>scaleTheory("G","mixolydian").degrees[6].chord==="F")(),true));
+test('theory 9',()=>assert.equal((()=>scaleTheory("C#","harmonic").notes.at(-1)==="B#")(),true));
+test('theory 10',()=>assert.equal((()=>progression("C","major","pop").chords.join(" ")==="C G Am F")(),true));
+test('theory 11',()=>assert.equal((()=>progression("A","minor","minor").romans.join(" ")==="i VI III VII")(),true));
+test('theory 12',()=>assert.equal((()=>progression("C","major","cadence").tones[0].join(" ")==="D F A")(),true));
+test('theory 13',()=>assert.equal((()=>{try{scaleTheory("H","major");return false}catch{return true}})(),true));
+test('theory 14',()=>assert.equal((()=>{try{progression("C","major","unknown");return false}catch{return true}})(),true));
