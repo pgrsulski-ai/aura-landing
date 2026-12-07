@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {promotion,storyboard} from '../creator/promotion-core.mjs';
+const p={title:'Northern Spirit',artist:'Aura',genre:'Folk',credits:'Written by Aura',keywords:'folk, new music, folk',language:'en',format:'music video'};
+test('promotion draft preserves user credits and deduplicates tags',()=>{const r=promotion(p,'youtube');assert.equal(r.titles[0],'Aura – Northern Spirit (music video)');assert.ok(r.description.includes(p.credits));assert.equal(r.hashtags.split(' ').filter(t=>t==='#folk').length,1);});
+test('Polish captions and safe link validation',()=>{assert.match(promotion({...p,language:'pl'},'tiktok').caption,/Który fragment/);assert.throws(()=>promotion({...p,link:'javascript:alert(1)'},'youtube'));});
+test('storyboard covers exact duration without gaps',()=>{const s=storyboard({total:23,clip:10,concept:'Forest',subject:'wolf',ratio:'9:16'});assert.equal(s[0].start,0);assert.equal(s.at(-1).end,23);assert.ok(s.every((x,i)=>x.end-x.start<=10&&(i===0||x.start===s[i-1].end)));assert.ok(s.every(x=>x.prompt.includes('wolf')));});
+test('scene count bounded',()=>assert.throws(()=>storyboard({total:600,clip:3,concept:'x',ratio:'9:16'})));
