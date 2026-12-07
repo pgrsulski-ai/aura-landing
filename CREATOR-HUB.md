@@ -19,3 +19,7 @@ The audit script checks static HTML structure, local links and fragments, sitema
 - Retain the original recordings and warn users of browser memory limits.
 
 No new paid APIs or advertising changes. Future development should use a separate branch with [skip netlify] commits until publication is explicitly approved.
+
+## Editorial development update (2026-12-07)
+
+All 56 journal articles have been expanded with practical examples, workflow guidance and contextual links. The article data and individual HTML pages were updated. 33 records include external reference lists; original practice exercises link to relevant local resources. Browser testing, production verification and a full SEO regression audit remain outstanding. No advertising changes were made.
