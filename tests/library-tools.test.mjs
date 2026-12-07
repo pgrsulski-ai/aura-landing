@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {matchesWords,favoriteExport,selectProjects,projectText} from '../creator/library-tools.mjs';
+const sample=[{"id":"a","title":"Night","genre":"Folk","text":"wooden flute","status":"idea","prompt":"wooden flute","lyrics":"","notes":"","date":""},{"id":"b","title":"Rain","genre":"Jazz","text":"soft piano","status":"released","prompt":"soft piano","lyrics":"","notes":"","date":""}];
+test('library 1',()=>assert.equal((()=>matchesWords("flute night","Night","wooden flute"))(),true));
+test('library 2',()=>assert.equal((()=>!matchesWords("flute jazz","Night","wooden flute"))(),true));
+test('library 3',()=>assert.equal((()=>matchesWords("  ","Night"))(),true));
+test('library 4',()=>assert.equal((()=>favoriteExport(sample,["b"])==="Rain — Jazz\nsoft piano")(),true));
+test('library 5',()=>assert.equal((()=>favoriteExport(sample,[])==="")(),true));
+test('library 6',()=>assert.equal((()=>selectProjects(sample,"flute","idea")[0].id==="a")(),true));
+test('library 7',()=>assert.equal((()=>selectProjects(sample,"","released").length===1)(),true));
+test('library 8',()=>assert.equal((()=>selectProjects(sample,"rain","idea").length===0)(),true));
+test('library 9',()=>assert.equal((()=>projectText(sample[0]).includes("Prompt\nwooden flute"))(),true));

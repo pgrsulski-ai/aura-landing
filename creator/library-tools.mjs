@@ -1,0 +1,4 @@
+export function matchesWords(query,...fields){const hay=fields.join(" ").toLowerCase();return query.trim().toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
+export function favoriteExport(prompts,ids){return prompts.filter(p=>ids.includes(p.id)).map(p=>p.title+" — "+p.genre+"\n"+p.text).join("\n\n");}
+export function selectProjects(projects,query,stage){return projects.filter(p=>(!stage||p.status===stage)&&matchesWords(query,p.title,p.genre,p.prompt,p.lyrics,p.notes));}
+export function projectText(p){return [p.title,"Genre: "+(p.genre||"—"),"Stage: "+p.status,"Planned release: "+(p.date||"—"),"\nPrompt\n"+p.prompt,"\nLyrics\n"+p.lyrics,"\nNotes\n"+p.notes].join("\n");}
