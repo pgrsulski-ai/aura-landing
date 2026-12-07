@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {editAudio} from '../creator/audio-edit-core.mjs';
+test('audio edit 1',()=>assert.equal((()=>editAudio([new Float32Array(8000)],8000,"trim",{start:.25,end:.75}).channels[0].length===4000)(),true));
+test('audio edit 2',()=>assert.equal((()=>{const a=new Float32Array(8000);a[2000]=.5;return editAudio([a],8000,"trim",{start:.25,end:.5}).channels[0][0]===.5;})(),true));
+test('audio edit 3',()=>assert.equal((()=>{try{editAudio([new Float32Array(8000)],8000,"trim",{start:0,end:2});return false;}catch{return true;}})(),true));
+test('audio edit 4',()=>assert.equal((()=>editAudio([new Float32Array([1,-.5]),new Float32Array([-1,.5])],8000,"mono",{mix:"average"}).channels[0].every(x=>x===0))(),true));
+test('audio edit 5',()=>assert.equal((()=>editAudio([new Float32Array([.25]),new Float32Array([.5])],8000,"mono",{mix:"right"}).channels[0][0]===.5)(),true));
+test('audio edit 6',()=>assert.equal((()=>{try{editAudio([new Float32Array([.5])],8000,"mono",{mix:"right"});return false;}catch{return true;}})(),true));
+test('audio edit 7',()=>assert.equal((()=>{const r=editAudio([new Float32Array([.8])],8000,"gain",{db:6,fadeIn:0,fadeOut:0});return r.clipped===1&&r.channels[0][0]===1;})(),true));
+test('audio edit 8',()=>assert.equal((()=>{const a=new Float32Array(8000).fill(.5),r=editAudio([a],8000,"gain",{db:0,fadeIn:.25,fadeOut:.25});return r.channels[0][0]===0&&r.channels[0][7999]===0&&r.channels[0][4000]===.5&&a[0]===.5;})(),true));
+test('audio edit 9',()=>assert.equal((()=>{try{editAudio([new Float32Array(8000)],8000,"gain",{db:0,fadeIn:.7,fadeOut:.7});return false;}catch{return true;}})(),true));
+test('audio edit 10',()=>assert.equal((()=>{try{editAudio([new Float32Array([1]),new Float32Array([1,2])],8000,"mono",{mix:"average"});return false;}catch{return true;}})(),true));
