@@ -1,5 +1,36 @@
-/* SNAnalytics — global AuraMusic integration */
-(()=>{const src='https://analytics.szybkienarzedzia.pl/analytics-v2.js';if(document.querySelector('script[src="'+src+'"]'))return;const script=document.createElement('script');script.defer=true;script.src=src;script.dataset.site='6389a822-f430-4ce1-9c44-48a601fb6b8c';document.head.appendChild(script);})();
+/* SNAnalytics — explicit, independent analytics consent */
+(()=>{
+'use strict';
+const src='https://analytics.szybkienarzedzia.pl/analytics-v2.js',site='6389a822-f430-4ce1-9c44-48a601fb6b8c',key='aura.analytics.consent.v2';
+const privacy=()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
+let choice=null,loading=false;
+try{choice=localStorage.getItem(key)}catch{}
+const canonical=document.querySelector('link[rel="canonical"]');
+let route='';
+try{const u=new URL(canonical.href);if(u.origin===location.origin&&/^\/[a-zA-Z0-9_./-]*$/.test(u.pathname)&&!u.pathname.startsWith('//'))route=u.pathname}catch{}
+function start(){
+ if(choice!=='accept'||privacy()||!route)return;
+ if(window.snAnalyticsV2){window.snAnalyticsV2.start(route);return}
+ if(loading)return;loading=true;
+ const script=document.createElement('script');script.defer=true;script.src=src;script.dataset.site=site;
+ script.onload=()=>{loading=false;if(choice==='accept'&&!privacy())window.snAnalyticsV2?.start(route);else window.snAnalyticsV2?.stop()};
+ script.onerror=()=>{loading=false;script.remove()};
+ document.head.appendChild(script);
+}
+function stop(){if(window.snAnalyticsV2)window.snAnalyticsV2.stop();else try{localStorage.removeItem('sn-identity-v2:'+site)}catch{}}
+function save(value){choice=value;try{localStorage.setItem(key,value)}catch{}if(value==='accept')start();else stop();panel.hidden=true;settings.hidden=false}
+const panel=document.createElement('section');panel.setAttribute('aria-label','Analytics preferences');panel.style.cssText='position:fixed;left:12px;bottom:56px;z-index:1000;width:min(340px,calc(100vw - 24px));padding:16px;border:1px solid #53617c;border-radius:12px;background:#11172a;color:#f7f9ff;box-shadow:0 8px 30px #0008;font:14px/1.5 system-ui,sans-serif';
+const heading=document.createElement('strong');heading.textContent='Optional audience analytics';const copy=document.createElement('p');copy.textContent='Allow SNAnalytics to measure page visits using a browser identifier stored for up to 90 days. You can decline or change your choice at any time.';
+const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:8px 12px;border:1px solid #7686a2;border-radius:8px;background:#192238;color:#fff;cursor:pointer;font:inherit';b.addEventListener('click',fn);return b}
+const accept=button('Allow analytics',()=>save('accept')),reject=button('Decline analytics',()=>save('reject'));actions.append(accept,reject);panel.append(heading,copy,actions);
+const settings=button('Analytics preferences',()=>{panel.hidden=!panel.hidden});settings.style.cssText+=';position:fixed;left:12px;bottom:12px;z-index:999;font-size:12px';
+document.body.append(panel,settings);
+if(privacy()){choice='reject';stop();panel.hidden=true;settings.hidden=true;return}
+panel.hidden=choice==='accept'||choice==='reject';settings.hidden=!panel.hidden;
+if(choice==='accept')start();else stop();
+window.addEventListener('storage',e=>{if(e.key!==key)return;choice=e.newValue;if(choice==='accept')start();else stop();panel.hidden=choice==='accept'||choice==='reject';settings.hidden=!panel.hidden});
+})();
 (()=>{'use strict';const side=document.getElementById('aura-sidebar'),toggle=document.getElementById('aura-menu-toggle'),close=document.getElementById('aura-menu-close'),backdrop=document.getElementById('aura-nav-backdrop');if(!side||!toggle||!close||!backdrop)return;const mobile=matchMedia('(max-width: 1099px)');let opened=false;const toolLink=side.querySelector('a[href="/tools/"]');if(toolLink){const count=toolLink.querySelector('.aura-nav-count');if(count)count.textContent='35';}if(toolLink&&!side.querySelector('a[href="/tools/creator-workspace.html"]')){const link=document.createElement('a');link.className='aura-menu-link';link.href='/tools/creator-workspace.html';const icon=toolLink.querySelector('svg')?.cloneNode(true);if(icon)link.append(icon);const label=document.createElement('span');label.textContent='My workspace';link.append(label);if(location.pathname==='/tools/creator-workspace.html'){link.classList.add('aura-current');link.setAttribute('aria-current','page');}toolLink.after(link);}
 if(toolLink){const addNav=(url,name,paths)=>{if(side.querySelector('a[href="'+url+'"]'))return;const link=document.createElement('a');link.className='aura-menu-link';link.href=url;const icon=toolLink.querySelector('svg')?.cloneNode(true);if(icon)link.append(icon);const label=document.createElement('span');label.textContent=name;link.append(label);if(paths.includes(location.pathname)){link.classList.add('aura-current');link.setAttribute('aria-current','page');for(const old of side.querySelectorAll('a.aura-current'))if(old!==link){old.classList.remove('aura-current');old.removeAttribute('aria-current');}}toolLink.before(link);};addNav('/search/','Search AuraMusic',['/search/','/search/index.html']);addNav('/audio-studio/','Audio Studio',['/audio-studio/','/audio-studio/index.html']);}
 for(const [path,n] of [['/academy/','14'],['/journal/','56'],['/prompts/','200']]){const badge=side.querySelector('a[href="'+path+'"] .aura-nav-count');if(badge)badge.textContent=n;}
